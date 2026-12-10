@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NM_ARCHIVE // V4</title>
+    <title>NM_ARCHIVE // V5</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -285,8 +285,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // CONFIG
 // ─────────────────────────────────────────────────────────────────
-// Replace SHEET_ID with your Google Sheet ID (the long string in
-// the sheet's URL between /d/ and /edit).
 //
 // Each entry in SHEET_TABS is one tab definition:
 //   displayName – shown in sidebar/title
@@ -313,6 +311,8 @@ const SHEET_TABS = [
     { displayName: 'Recent highlights posts', sheetTab: 'Recent highlights posts', type: 'gallery', nameCol: 'Playlist/Section', urlCol: 'Default (American English) Recent highlights URL', badge: 'PLIST', group: 'PLAYLISTS' },
     { displayName: 'Characters', sheetTab: 'Characters', type: 'gallery', nameCol: 'Character(s)', urlCol: 'URL', badge: 'CHAR', group: 'CHARACTERS & ARTISTS' },
     { displayName: 'Splatoon artists', sheetTab: 'Splatoon artists', type: 'gallery', nameCol: 'Artist', urlCol: 'URL', badge: 'ARTIST', group: 'CHARACTERS & ARTISTS' },
+    { displayName: 'Event playlists', sheetTab: 'Event playlists', type: 'gallery', nameCol: 'Playlist', urlCol: 'Default (American English) URL', badge: 'PLIST', group: 'PLAYLISTS' },
+    // NES
     { displayName: 'Donkey Kong', sheetTab: 'Donkey Kong', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Jr.', sheetTab: 'Donkey Kong Jr.', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Gomoku Narabe Renju', sheetTab: 'Gomoku Narabe Renju', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
@@ -340,15 +340,16 @@ const SHEET_TABS = [
     { displayName: 'Gyromite', sheetTab: 'Gyromite', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Bros.', sheetTab: 'Super Mario Bros.', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Mach Rider', sheetTab: 'Mach Rider', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Kid Icarus', sheetTab: 'Kid Icarus', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Metroid', sheetTab: 'Metroid', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda', sheetTab: 'The Legend of Zelda', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Metroid', sheetTab: 'Metroid', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Kid Icarus', sheetTab: 'Kid Icarus', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Zelda II - The Adventure of Link', sheetTab: 'Zelda II - The Adventure of Link', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Bros. 2', sheetTab: 'Super Mario Bros. 2', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Bros. 3', sheetTab: 'Super Mario Bros. 3', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Zelda II - The Adventure of Link', sheetTab: 'Zelda II - The Adventure of Link', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Tetris® (NES)', sheetTab: 'Tetris® (NES)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Dr. Mario (NES)', sheetTab: 'Dr. Mario (NES)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Yoshi (NES)', sheetTab: 'Yoshi (NES)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Game Boy
     { displayName: 'Super Mario Land', sheetTab: 'Super Mario Land', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Tetris® (Game Boy)', sheetTab: 'Tetris® (Game Boy)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Dr. Mario (Game Boy)', sheetTab: 'Dr. Mario (Game Boy)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
@@ -356,17 +357,26 @@ const SHEET_TABS = [
     { displayName: 'Yoshi (Game Boy)', sheetTab: 'Yoshi (Game Boy)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Kirby\'s Dream Land', sheetTab: 'Kirby\'s Dream Land', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Land 2 - 6 Golden Coins', sheetTab: 'Super Mario Land 2 - 6 Golden Coins', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Wario Land: Super Mario Land 3', sheetTab: 'Wario Land: Super Mario Land 3', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Super NES
     { displayName: 'Super Mario World', sheetTab: 'Super Mario World', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'F-ZERO', sheetTab: 'F-ZERO', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pilotwings', sheetTab: 'Pilotwings', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'SimCity', sheetTab: 'SimCity', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: A Link to the Past', sheetTab: 'The Legend of Zelda: A Link to the Past', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Mario Paint', sheetTab: 'Mario Paint', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Kart', sheetTab: 'Super Mario Kart', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Super Metroid', sheetTab: 'Super Metroid', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country', sheetTab: 'Donkey Kong Country', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario World 2: Yoshi\'s Island', sheetTab: 'Super Mario World 2: Yoshi\'s Island', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country 2: Diddy\'s Kong Quest', sheetTab: 'Donkey Kong Country 2: Diddy\'s Kong Quest', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country 3: Dixie Kong\'s Double Trouble!', sheetTab: 'Donkey Kong Country 3: Dixie Kong\'s Double Trouble!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Virtual Boy
+    { displayName: 'Mario\'s Tennis', sheetTab: 'Mario\'s Tennis', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Teleroboxer', sheetTab: 'Teleroboxer', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Galactic Pinball', sheetTab: 'Galactic Pinball', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Mario Clash', sheetTab: 'Mario Clash', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Virtual Boy Wario Land', sheetTab: 'Virtual Boy Wario Land', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Nintendo 64
     { displayName: 'Super Mario 64', sheetTab: 'Super Mario 64', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pilotwings 64', sheetTab: 'Pilotwings 64', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Wave Race 64', sheetTab: 'Wave Race 64', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
@@ -375,31 +385,39 @@ const SHEET_TABS = [
     { displayName: 'Yoshi\'s Story', sheetTab: 'Yoshi\'s Story', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'F-Zero X', sheetTab: 'F-Zero X', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: Ocarina of Time', sheetTab: 'The Legend of Zelda: Ocarina of Time', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'The Legend of Zelda: Majora\'s Mask', sheetTab: 'The Legend of Zelda: Majora\'s Mask', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Paper Mario', sheetTab: 'Paper Mario', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Game Boy Advance
     { displayName: 'Golden Sun', sheetTab: 'Golden Sun', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Golden Sun: The Lost Age', sheetTab: 'Golden Sun: The Lost Age', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'WarioWare, Inc.: Mega Microgame$!', sheetTab: 'WarioWare, Inc.: Mega Microgame$!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Fire Emblem: The Blazing Blade', sheetTab: 'Fire Emblem: The Blazing Blade', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pokémon FireRed Version and Pokémon LeafGreen Version', sheetTab: 'Pokémon FireRed Version and Pokémon LeafGreen Version', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // GameCube
     { displayName: 'Luigi\'s Mansion', sheetTab: 'Luigi\'s Mansion', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pikmin', sheetTab: 'Pikmin', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Animal Crossing', sheetTab: 'Animal Crossing', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Super Mario Sunshine', sheetTab: 'Super Mario Sunshine', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Metroid Prime', sheetTab: 'Metroid Prime', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: The Wind Waker', sheetTab: 'The Legend of Zelda: The Wind Waker', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Paper Mario: The Thousand-Year Door (GameCube)', sheetTab: 'Paper Mario: The Thousand-Year Door (GameCube)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Fire Emblem: Path of Radiance', sheetTab: 'Fire Emblem: Path of Radiance', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Nintendo DS
     { displayName: 'nintendogs', sheetTab: 'nintendogs', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Brain Age: Train Your Brain in Minutes a Day!', sheetTab: 'Brain Age: Train Your Brain in Minutes a Day!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Mario Kart DS', sheetTab: 'Mario Kart DS', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'New Super Mario Bros.', sheetTab: 'New Super Mario Bros.', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: Phantom Hourglass', sheetTab: 'The Legend of Zelda: Phantom Hourglass', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Tomodachi Collection', sheetTab: 'Tomodachi Collection', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Wii
     { displayName: 'Wii Channels', sheetTab: 'Wii Channels', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Wii Sports', sheetTab: 'Wii Sports', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Galaxy', sheetTab: 'Super Mario Galaxy', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Wii Sports Resort', sheetTab: 'Wii Sports Resort', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Wii Fit Plus', sheetTab: 'Wii Fit Plus', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Galaxy 2', sheetTab: 'Super Mario Galaxy 2', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Wii Party', sheetTab: 'Wii Party', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: Skyward Sword', sheetTab: 'The Legend of Zelda: Skyward Sword', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Nintendo 3DS
     { displayName: 'StreetPass Mii Plaza', sheetTab: 'StreetPass Mii Plaza', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pilotwings Resort', sheetTab: 'Pilotwings Resort', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: Ocarina of Time 3D', sheetTab: 'The Legend of Zelda: Ocarina of Time 3D', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
@@ -408,43 +426,61 @@ const SHEET_TABS = [
     { displayName: 'Animal Crossing: New Leaf', sheetTab: 'Animal Crossing: New Leaf', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Tomodachi Life', sheetTab: 'Tomodachi Life', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: A Link Between Worlds', sheetTab: 'The Legend of Zelda: A Link Between Worlds', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Captain Toad: Treasure Tracker', sheetTab: 'Captain Toad: Treasure Tracker', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Wii U
     { displayName: 'Splatoon', sheetTab: 'Splatoon', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Smart device
+    { displayName: 'Pikmin Bloom', sheetTab: 'Pikmin Bloom', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Nintendo Switch
     { displayName: 'The Legend of Zelda: Breath of the Wild', sheetTab: 'The Legend of Zelda: Breath of the Wild', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Mario Kart 8 Deluxe', sheetTab: 'Mario Kart 8 Deluxe', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'ARMS', sheetTab: 'ARMS', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Splatoon 2', sheetTab: 'Splatoon 2', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Odyssey', sheetTab: 'Super Mario Odyssey', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Kirby Star Allies', sheetTab: 'Kirby Star Allies', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Mario Tennis Aces', sheetTab: 'Mario Tennis Aces', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Captain Toad: Treasure Tracker', sheetTab: 'Captain Toad: Treasure Tracker', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'New Super Mario Bros. U Deluxe', sheetTab: 'New Super Mario Bros. U Deluxe', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: "Yoshi's Crafted World", sheetTab: "Yoshi's Crafted World", type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: "Yoshi's Crafted World", sheetTab: 'Yoshi\u2019s Crafted World', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Fire Emblem: Three Houses', sheetTab: 'Fire Emblem: Three Houses', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pokémon Sword and Pokémon Shield', sheetTab: 'Pokémon Sword and Pokémon Shield', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Animal Crossing: New Horizons', sheetTab: 'Animal Crossing: New Horizons', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Clubhouse Games: 51 Worldwide Classics', sheetTab: 'Clubhouse Games: 51 Worldwide Classics', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Paper Mario: The Origami King', sheetTab: 'Paper Mario: The Origami King', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: "Super Mario 3D World + Bowser's Fury", sheetTab: "Super Mario 3D World + Bowser's Fury", type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: "Super Mario 3D World + Bowser's Fury", sheetTab: 'Super Mario 3D World + Bowser\u2019s Fury', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pokémon Legends: Arceus', sheetTab: 'Pokémon Legends: Arceus', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Kirby and the Forgotten Land', sheetTab: 'Kirby and the Forgotten Land', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: "Kirby's Dream Buffet", sheetTab: "Kirby's Dream Buffet", type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
-    { displayName: 'Splatoon 3', sheetTab: 'Splatoon 3', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: "Kirby's Dream Buffet", sheetTab: 'Kirby\u2019s Dream Buffet', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },    { displayName: 'Splatoon 3', sheetTab: 'Splatoon 3', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pokémon Scarlet and Pokémon Violet', sheetTab: 'Pokémon Scarlet and Pokémon Violet', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Fire Emblem Engage', sheetTab: 'Fire Emblem Engage', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'The Legend of Zelda: Tears of the Kingdom', sheetTab: 'The Legend of Zelda: Tears of the Kingdom', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Pikmin 4', sheetTab: 'Pikmin 4', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'F-ZERO 99', sheetTab: 'F-ZERO 99', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Bros. Wonder', sheetTab: 'Super Mario Bros. Wonder', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'WarioWare: Move It!', sheetTab: 'WarioWare: Move It!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Princess Peach: Showtime!', sheetTab: 'Princess Peach: Showtime!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Paper Mario: The Thousand-Year Door (Nintendo Switch)', sheetTab: 'Paper Mario: The Thousand-Year Door (Nintendo Switch)', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Party Jamboree', sheetTab: 'Super Mario Party Jamboree', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Mario & Luigi: Brothership', sheetTab: 'Mario & Luigi: Brothership', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Pokémon Legends: Z-A', sheetTab: 'Pokémon Legends: Z-A', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Tomodachi Life: Living the Dream', sheetTab: 'Tomodachi Life: Living the Dream', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Nintendo Switch 2
     { displayName: 'Mario Kart World', sheetTab: 'Mario Kart World', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Donkey Kong Bananza', sheetTab: 'Donkey Kong Bananza', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Hyrule Warriors: Age of Imprisonment', sheetTab: 'Hyrule Warriors: Age of Imprisonment', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Kirby Air Riders', sheetTab: 'Kirby Air Riders', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Pokémon Pokopia', sheetTab: 'Pokémon Pokopia', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Star Fox', sheetTab: 'Star Fox', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    // Special releases
     { displayName: '[Special Release] Donkey Kong Bananza', sheetTab: '[Special Release] Donkey Kong Bananza', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
     { displayName: '[Special Release] Kirby Air Riders, Part 1', sheetTab: '[Special Release] Kirby Air Riders, Part 1', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
     { displayName: '[Special Release] Kirby Air Riders, Part 2', sheetTab: '[Special Release] Kirby Air Riders, Part 2', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
     { displayName: '[Special Release] Metroid Prime 4: Beyond', sheetTab: '[Special Release] Metroid Prime 4: Beyond', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
     { displayName: '[Special Release] Tomodachi Life: Living the Dream', sheetTab: '[Special Release] Tomodachi Life: Living the Dream', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
     { displayName: '[Special Release] Star Fox', sheetTab: '[Special Release] Star Fox', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
-];
+    { displayName: '[Special Release] Rhythm Heaven Groove', sheetTab: '[Special Release] Rhythm Heaven Groove', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
+    { displayName: '[Special Release] Splatoon Raiders', sheetTab: '[Special Release] Splatoon Raiders', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
+    { displayName: '[Special Release] Fire Emblem: Fortune\'s Weave', sheetTab: '[Special Release] Fire Emblem: Fortune\'s Weave', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },
+    { displayName: '[Special Release] The Legend of Zelda: Ocarina of Time', sheetTab: '[Special Release] The Legend of Zelda: Ocarina of Time', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'SPECIAL', group: 'SPECIAL RELEASES' },];
 
 
 // ═══════════════════════════════════════════════════════════════════
@@ -476,7 +512,10 @@ function esc(s) {
         .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function ea(s) {
-    return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return String(s || '')
+        .replace(/\\/g,'\\\\')
+        .replace(/'/g,"\\'")
+        .replace(/"/g,'&quot;');
 }
 function getDef(displayName) {
     return SHEET_TABS.find(d => d.displayName === displayName);
