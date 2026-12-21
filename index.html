@@ -358,6 +358,7 @@ const SHEET_TABS = [
     { displayName: 'Kirby\'s Dream Land', sheetTab: 'Kirby\'s Dream Land', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario Land 2 - 6 Golden Coins', sheetTab: 'Super Mario Land 2 - 6 Golden Coins', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Wario Land: Super Mario Land 3', sheetTab: 'Wario Land: Super Mario Land 3', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Mario\'s Picross', sheetTab: 'Mario\'s Picross', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     // Super NES
     { displayName: 'Super Mario World', sheetTab: 'Super Mario World', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'F-ZERO', sheetTab: 'F-ZERO', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
@@ -368,6 +369,7 @@ const SHEET_TABS = [
     { displayName: 'Super Mario Kart', sheetTab: 'Super Mario Kart', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country', sheetTab: 'Donkey Kong Country', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Super Mario World 2: Yoshi\'s Island', sheetTab: 'Super Mario World 2: Yoshi\'s Island', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
+    { displayName: 'Mario\'s Super Picross', sheetTab: 'Mario\'s Super Picross', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country 2: Diddy\'s Kong Quest', sheetTab: 'Donkey Kong Country 2: Diddy\'s Kong Quest', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     { displayName: 'Donkey Kong Country 3: Dixie Kong\'s Double Trouble!', sheetTab: 'Donkey Kong Country 3: Dixie Kong\'s Double Trouble!', type: 'gallery', nameCol: 'Image / Track name', urlCol: 'URL', badge: 'GAME', group: 'GAME SOUNDTRACKS' },
     // Virtual Boy
@@ -524,28 +526,111 @@ function getDef(displayName) {
 // ═══════════════════════════════════════════════════════════════════
 // PARSER
 // ═══════════════════════════════════════════════════════════════════
+// ═══ PARSER (regional-aware) ═══
+const KNOWN_REGIONS = ['japanese','british english','american english','german','french','canadian french',
+    'spanish','latin american spanish','italian','dutch','portuguese','brazilian portuguese','russian',
+    'korean','chinese','simplified chinese','traditional chinese','australian english'];
+const NA_RE = /^(n\/?a|none|-|—|–)?$/i;
+
+function cleanUrl(v) {
+    const s = (typeof v === 'string' ? v : '').trim();
+    return /^https?:\/\//i.test(s) ? s : null;
+}
+function classifyUrlCols(rows) {
+    const seen = new Set(), cols = [];
+    rows.forEach(r => Object.keys(r).forEach(h => {
+        if (seen.has(h)) return;
+        seen.add(h);
+        const t = h.trim();
+        if (!/url\s*$/i.test(t)) return;
+        const isDefault = /^url$/i.test(t) || /^default\b/i.test(t) || /^nes url$/i.test(t);
+        const region = isDefault ? null
+            : t.replace(/\s*recent highlights\s*url$/i, '').replace(/\s*url$/i, '').trim();
+        cols.push({ header: h, isDefault, region });
+    }));
+    return cols;
+}
+
 function parseSheet(descriptor, rows) {
-    const { nameCol, urlCol } = descriptor;
+    const tab = descriptor.displayName;
+    const { nameCol } = descriptor;
+    const cols = classifyUrlCols(rows);
+    const defCols = cols.filter(c => c.isDefault);
+    const regCols = cols.filter(c => !c.isDefault);
+    const stats = { defaultCols: defCols.map(c => c.header), regionalCols: regCols.map(c => c.header),
+                    defaultItems: 0, regionalItems: 0, regionalNA: 0 };
     let desc = '';
     const items = [];
 
-    rows.forEach(row => {
+    regCols.forEach(c => {
+        if (!KNOWN_REGIONS.includes(c.region.toLowerCase()))
+            diag('warn', tab, `column "${c.header}" treated as regional "${c.region}" but isn't a known region name`);
+    });
+    if (!cols.length) diag('warn', tab, 'no URL columns found, using first http value per row (old behaviour)');
+    if (defCols.length > 1) diag('info', tab, `multiple default columns: ${stats.defaultCols.join(' | ')}`);
+
+    rows.forEach((row, idx) => {
         const title = (row[nameCol] ?? Object.values(row)[0] ?? '').toString().trim();
-        let url = safeUrl(row[urlCol]);
-        if (!url) {
-            for (const v of Object.values(row)) {
-                if (safeUrl(v)) { url = v; break; }
-            }
-        }
-        if (!title && !url) return;
-        if (title.toLowerCase().includes('sheet features') || title.toLowerCase().includes('this sheet')) {
-            desc = title; return;
-        }
+        const low = title.toLowerCase();
+        if (low.includes('sheet features') || low.includes('this sheet')) { desc = title; return; }
         if (shouldSkip(title)) return;
-        if (url) items.push({ title, url });
+
+        // legacy fallback for sheets with no recognisable URL headers
+        if (!cols.length) {
+            const u = Object.values(row).map(cleanUrl).find(Boolean);
+            if (u) { items.push({ title, url: u, region: null }); stats.defaultItems++; }
+            return;
+        }
+
+        const seen = new Map(); // url -> label already used in this row
+        let hasDefault = false;
+
+        defCols.forEach(c => {
+            const url = cleanUrl(row[c.header]);
+            if (!url) return;
+            if (seen.has(url)) return; // same image in two default columns: keep one
+            const t = hasDefault ? `${title} [${c.header.replace(/\s*url$/i, '').trim()}]` : title;
+            if (hasDefault) diag('warn', tab, `row ${idx + 2} "${title}": default columns hold different images, extra one tagged [${c.header.replace(/\s*url$/i, '').trim()}]`);
+            hasDefault = true;
+            seen.set(url, 'default');
+            items.push({ title: t, url, region: null });
+            stats.defaultItems++;
+        });
+
+        regCols.forEach(c => {
+            const raw = (row[c.header] ?? '').toString().trim();
+            const url = cleanUrl(raw);
+            if (!url) {
+                if (NA_RE.test(raw)) stats.regionalNA++;
+                else diag('warn', tab, `row ${idx + 2} "${title}": "${c.header}" has a non-URL value: "${raw.slice(0, 60)}"`);
+                return;
+            }
+            if (seen.has(url)) {
+                diag('info', tab, `row ${idx + 2} "${title}": "${c.header}" is the same image as ${seen.get(url)}, skipped`);
+                return;
+            }
+            seen.set(url, c.region);
+            items.push({ title: `${title} [${c.region}]`, url, region: c.region });
+            stats.regionalItems++;
+        });
     });
 
-    return { desc, items };
+    DIAG.stats[tab] = stats;
+    auditSheet(tab, items);
+    return { desc, items, stats };
+}
+
+// post-parse sanity checks aimed at merge/mixup bugs
+function auditSheet(tab, items) {
+    const urls = new Map();
+    items.forEach(i => {
+        if (i.region && !i.title.endsWith(`[${i.region}]`))
+            diag('error', tab, `regional item missing its tag: "${i.title}"`);
+        const prev = urls.get(i.url);
+        if (prev && (!!prev.region !== !!i.region))
+            diag('warn', tab, `same URL used as default ("${(prev.region ? i : prev).title}") and regional ("${(prev.region ? prev : i).title}")`);
+        urls.set(i.url, i);
+    });
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -585,18 +670,52 @@ function netlogResolve(id, ok, statusText) {
 // ═══════════════════════════════════════════════════════════════════
 // LAZY FETCH — only called when a tab is actually opened/needed
 // ═══════════════════════════════════════════════════════════════════
-async function loadSheet(displayName) {
-    if (SHEET_CACHE[displayName] && SHEET_CACHE[displayName].status === 'loaded') {
-        return SHEET_CACHE[displayName];
+// ═══ LAZY FETCH (with name variants for tricky tabs) ═══
+const TAB_VARIANT_OK = {};
+function tabNameVariants(name) {
+    const names = [name];
+    if (name.includes('\u2019')) names.push(name.replace(/\u2019/g, "'"));
+    if (name.includes("'")) names.push(name.replace(/'/g, '\u2019'));
+    const out = new Set();
+    names.forEach(n => {
+        const enc = encodeURIComponent(n);
+        if (n.includes('+')) out.add(encodeURIComponent(enc)); // server decodes once, so + must arrive double-encoded
+        out.add(enc);
+        if (n.includes('+')) out.add(enc.replace(/%2B/g, '+'));
+        if (/[+&'\u2019%]/.test(n)) out.add(encodeURIComponent(enc));
+    });
+    return [...out];
+}
+async function fetchTabRows(def) {
+    const variants = TAB_VARIANT_OK[def.sheetTab] ? [TAB_VARIANT_OK[def.sheetTab]] : tabNameVariants(def.sheetTab);
+    const attempts = [];
+    for (let i = 0; i < variants.length; i++) {
+        try {
+            const res = await fetch(`${OPENSHEET}/${variants[i]}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    TAB_VARIANT_OK[def.sheetTab] = variants[i];
+                    if (variants.length > 1 && i > 0)
+                        diag('info', def.displayName, `loaded via fallback variant: ${variants[i]}`);
+                    return data;
+                }
+                attempts.push(`${variants[i]} → ${data && data.error ? data.error : 'not an array'}`);
+            } else attempts.push(`${variants[i]} → HTTP ${res.status}`);
+        } catch (e) { attempts.push(`${variants[i]} → ${e.message}`); }
     }
+    throw new Error(`all ${variants.length} variants failed:\n${attempts.join('\n')}`);
+}
+
+async function loadSheet(displayName) {
+    if (SHEET_CACHE[displayName] && SHEET_CACHE[displayName].status === 'loaded') return SHEET_CACHE[displayName];
     const def = getDef(displayName);
     if (!def) return null;
-
     SHEET_CACHE[displayName] = { status: 'loading' };
 
     showNetlog();
     const logId = `${def.sheetTab}-${Date.now()}`;
-    const row = netlogRow(logId, `GET /${def.sheetTab}`);
+    netlogRow(logId, `GET /${def.sheetTab}`);
 
     try {
         let rows;
@@ -604,31 +723,20 @@ async function loadSheet(displayName) {
             rows = ROW_CACHE[def.sheetTab];
             netlogResolve(logId, true, 'CACHE');
         } else {
-            const res = await fetch(`${OPENSHEET}/${encodeURIComponent(def.sheetTab)}`);
-            if (!res.ok) {
-                netlogResolve(logId, false, `${res.status}`);
-                SHEET_CACHE[displayName] = { status: 'error', error: `HTTP ${res.status}` };
-                scheduleNetlogAutoHide();
-                return SHEET_CACHE[displayName];
-            }
-            rows = await res.json();
-            rows = Array.isArray(rows) ? rows : [];
+            rows = await fetchTabRows(def);
             ROW_CACHE[def.sheetTab] = rows;
             netlogResolve(logId, true, `200 (${rows.length})`);
         }
-
         const parsedData = parseSheet(def, rows);
         SHEET_CACHE[displayName] = { status: 'loaded', parsedData };
-        scheduleNetlogAutoHide();
-        return SHEET_CACHE[displayName];
     } catch (e) {
         netlogResolve(logId, false, 'ERR');
-        SHEET_CACHE[displayName] = { status: 'error', error: e.message };
-        scheduleNetlogAutoHide();
-        return SHEET_CACHE[displayName];
+        diag('error', displayName, `tab failed to load: ${e.message}`);
+        SHEET_CACHE[displayName] = { status: 'error', error: e.message.split('\n')[0] };
     }
+    scheduleNetlogAutoHide();
+    return SHEET_CACHE[displayName];
 }
-
 // ═══════════════════════════════════════════════════════════════════
 // SIDEBAR
 // ═══════════════════════════════════════════════════════════════════
@@ -690,9 +798,7 @@ function renderHome() {
             const count = cacheEntry && cacheEntry.status === 'loaded'
                 ? cacheEntry.parsedData.items.length
                 : null;
-            const thumb = cacheEntry && cacheEntry.status === 'loaded'
-                ? cacheEntry.parsedData.items.find(i => i.url)?.url
-                : null;
+            const thumb = null; // no auto thumbnails: home page makes zero Nintendo requests
 
             const imgHtml = thumb
                 ? `<img class="home-card-img" src="${esc(thumb)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
@@ -774,7 +880,7 @@ async function showSheet(displayName) {
     sv.innerHTML = `
         <div class="sheet-hdr">
             <div class="back-btn" onclick="goHome()">← BACK_TO_INDEX</div>
-            <div class="sheet-meta">${esc(def.badge)} // ${items.length} IMAGES</div>
+            <div class="sheet-meta">${esc(def.badge)} // ${items.length} IMAGES${result.parsedData.stats.regionalItems ? ` (${result.parsedData.stats.regionalItems} REGIONAL)` : ''}</div>
             <div class="sheet-title">${esc(def.displayName)}</div>
             ${desc ? `<div class="sheet-desc">${esc(desc)}</div>` : ''}
         </div>
@@ -808,13 +914,113 @@ function renderSheetContent(def, parsedData) {
         html += `</div>`;
     }
     cont.innerHTML = html;
+    observeTiles(cont);
 }
 
-function imgWrap(url, title) {
-    return `<div class="img-wrap" onclick="openLB('${ea(url)}','${ea(title)}')">
-        <img src="${esc(url)}" loading="lazy" alt="${esc(title)}">
-        <div class="img-meta">${esc(title)}</div>
+// ═══ IMAGE GATE — every Nintendo image request goes through here ═══
+let IMG_MODE = 'click';                 // 'click' | 'auto'
+const IMG_QUEUE = [], IMG_MAX = 3, IMG_GAP = 200, IMG_DWELL = 700;
+let imgActive = 0, imgLoadedCount = 0;
+const dwellTimers = new WeakMap();
+
+const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        const el = e.target;
+        if (e.isIntersecting) {
+            if (IMG_MODE !== 'auto') return;
+            clearTimeout(dwellTimers.get(el));
+            dwellTimers.set(el, setTimeout(() => loadTile(el), IMG_DWELL));
+        } else clearTimeout(dwellTimers.get(el));
+    });
+});
+function observeTiles(root) {
+    root.querySelectorAll('.img-wrap:not([data-state])').forEach(el => io.observe(el));
+}
+
+function imgWrap(url, title, tab) {
+    const link = tab ? `<br><span style="color:#777;cursor:pointer;" onclick="event.stopPropagation(); jumpToTabFromSearch('${ea(tab)}')">→ ${esc(tab)}</span>` : '';
+    return `<div class="img-wrap" data-url="${esc(url)}" data-title="${esc(title)}">
+        <div class="img-ph">${esc(title)}${tab ? `<small>${esc(tab)}</small>` : ''}<span>CLICK TO LOAD</span></div>
+        <div class="img-meta">${esc(title)}${link}</div>
     </div>`;
+}
+
+function loadTile(el) {
+    if (el.dataset.state) return;
+    el.dataset.state = 'queued';
+    const s = el.querySelector('.img-ph span'); if (s) s.textContent = 'QUEUED...';
+    IMG_QUEUE.push(el);
+    pumpImgQueue();
+}
+function pumpImgQueue() {
+    while (imgActive < IMG_MAX && IMG_QUEUE.length) {
+        const el = IMG_QUEUE.shift();
+        if (!el.isConnected) { delete el.dataset.state; continue; }
+        imgActive++;
+        el.dataset.state = 'loading';
+        const im = new Image();
+        im.alt = el.dataset.title; im.decoding = 'async';
+        const done = ok => {
+            imgActive--;
+            if (ok) {
+                el.dataset.state = 'loaded';
+                const ph = el.querySelector('.img-ph'); if (ph) ph.remove();
+                el.prepend(im);
+                io.unobserve(el);
+                imgLoadedCount++;
+                const c = document.getElementById('ib-count'); if (c) c.textContent = imgLoadedCount;
+            } else {
+                delete el.dataset.state;               // allow manual retry
+                const s = el.querySelector('.img-ph span'); if (s) s.textContent = 'FAILED · CLICK TO RETRY';
+            }
+            setTimeout(pumpImgQueue, IMG_GAP);
+        };
+        im.onload = () => done(true);
+        im.onerror = () => done(false);
+        im.src = el.dataset.url;
+    }
+}
+function loadVisible() {
+    const vh = window.innerHeight;
+    document.querySelectorAll('.img-wrap:not([data-state])').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.bottom > 0 && r.top < vh) loadTile(el);
+    });
+}
+function setImgMode(m) {
+    IMG_MODE = m;
+    try { localStorage.setItem('nm_img_mode', m); } catch (e) {}
+    document.querySelectorAll('#img-bar [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    if (m === 'auto') document.querySelectorAll('.img-wrap:not([data-state])').forEach(el => { io.unobserve(el); io.observe(el); });
+}
+function initImageGate() {
+    const st = document.createElement('style');
+    st.textContent = `#img-bar{position:sticky;top:64px;z-index:900;margin:-0.5rem 0 1rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(10,10,10,.97);border:var(--border);border-left:2px solid var(--accent);padding:8px 12px;font:0.62rem var(--font-mono);color:var(--text-dim)}
+    #img-bar .ib-msg{flex:1 1 320px;line-height:1.6}
+    #img-bar button{background:#1a1a1a;color:#aaa;border:1px solid #333;border-radius:3px;padding:4px 8px;font:inherit;cursor:pointer}
+    #img-bar button.on{color:var(--accent);border-color:var(--accent)}
+    .img-wrap{cursor:pointer}.img-wrap[data-state=loaded]{cursor:zoom-in}
+    .img-ph{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;font:0.65rem var(--font-mono);color:#888;line-height:1.4;word-break:break-word;background:#0e0e0e}
+    .img-ph small{color:#444}.img-ph span{color:var(--accent);font-size:0.55rem;letter-spacing:1px}`;
+    document.head.appendChild(st);
+    document.querySelector('main').insertAdjacentHTML('afterbegin', `
+        <div id="img-bar">
+            <span class="ib-msg">Images are hosted by Nintendo. To keep their servers happy, nothing loads until you ask. Please only load what you need. Loaded: <b id="ib-count">0</b></span>
+            <button data-mode="click">CLICK TO LOAD</button>
+            <button data-mode="auto">AUTO-LOAD WHAT I'M LOOKING AT</button>
+            <button id="ib-visible">LOAD VISIBLE</button>
+        </div>`);
+    document.querySelectorAll('#img-bar [data-mode]').forEach(b => b.onclick = () => setImgMode(b.dataset.mode));
+    document.getElementById('ib-visible').onclick = loadVisible;
+    document.addEventListener('click', e => {
+        const el = e.target.closest('.img-wrap');
+        if (!el) return;
+        if (el.dataset.state === 'loaded') openLB(el.dataset.url, el.dataset.title);
+        else loadTile(el);
+    });
+    let saved = 'click';
+    try { saved = localStorage.getItem('nm_img_mode') || 'click'; } catch (e) {}
+    setImgMode(saved === 'auto' ? 'auto' : 'click');
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -837,6 +1043,7 @@ function handleGlobalSearchInput() {
 async function runGlobalSearch(rawQuery) {
     const q = rawQuery.trim().toLowerCase();
     const myGen = ++searchGeneration;
+    SEARCH_SHOWN = 120;
 
     if (!q) {
         // restore whatever view we were on
@@ -874,44 +1081,50 @@ async function runGlobalSearch(rawQuery) {
     await Promise.all(workers);
 }
 
+let SEARCH_SHOWN = 120, LAST_Q = '', RENDERED = { q: null, keys: new Set() };
+function showMoreResults() { SEARCH_SHOWN += 120; renderSearchResults(LAST_Q, searchGeneration, false); }
+
 function renderSearchResults(q, gen, isStreaming) {
     if (gen !== searchGeneration) return;
+    LAST_Q = q;
     const resView = document.getElementById('search-results-view');
-
-    const matches = []; // { tabDisplayName, badge, title, url }
-    let scannedTabs = 0, totalTabs = SHEET_TABS.length;
-
+    const matches = [];
+    let scanned = 0;
     SHEET_TABS.forEach(def => {
-        const cache = SHEET_CACHE[def.displayName];
-        if (!cache || cache.status !== 'loaded') return;
-        scannedTabs++;
-        cache.parsedData.items.forEach(item => {
-            if (item.title.toLowerCase().includes(q)) {
-                matches.push({ tab: def.displayName, badge: def.badge, title: item.title, url: item.url });
-            }
-        });
+        const c = SHEET_CACHE[def.displayName];
+        if (!c || c.status !== 'loaded') return;
+        scanned++;
+        c.parsedData.items.forEach(it => { if (it.title.toLowerCase().includes(q)) matches.push({ tab: def.displayName, ...it }); });
     });
 
-    const statusLine = isStreaming
-        ? `SEARCHING... (${scannedTabs}/${totalTabs} TABS SCANNED) — ${matches.length} MATCHES SO FAR`
-        : `${matches.length} MATCHES ACROSS ${scannedTabs}/${totalTabs} TABS`;
+    if (RENDERED.q !== q || !document.getElementById('sr-gallery')) {
+        resView.innerHTML = `
+            <div class="sheet-hdr">
+                <div class="sheet-title" style="font-size: clamp(1.6rem, 4vw, 2.6rem);">"${esc(q)}"</div>
+                <div class="sheet-meta" id="sr-status" style="margin-top:6px;"></div>
+            </div>
+            <div class="gallery" id="sr-gallery" style="margin-top:1.5rem;"></div>
+            <div class="empty-state" id="sr-more" style="cursor:pointer;" onclick="showMoreResults()"></div>`;
+        RENDERED = { q, keys: new Set() };
+    }
 
-    const cardsHtml = matches.map(m => `
-        <div class="img-wrap" onclick="openLB('${ea(m.url)}','${ea(m.title)}')">
-            <img src="${esc(m.url)}" loading="lazy" alt="${esc(m.title)}">
-            <div class="img-meta">${esc(m.title)}<br><span style="color:#777;cursor:pointer;" onclick="event.stopPropagation(); jumpToTabFromSearch('${ea(m.tab)}')">→ ${esc(m.tab)}</span></div>
-        </div>
-    `).join('');
+    // append only NEW matches, so tiles the user already loaded never get rebuilt
+    const gal = document.getElementById('sr-gallery');
+    let html = '';
+    for (const m of matches) {
+        if (RENDERED.keys.size >= SEARCH_SHOWN) break;
+        const k = m.tab + '|' + m.title + '|' + m.url;
+        if (RENDERED.keys.has(k)) continue;
+        RENDERED.keys.add(k);
+        html += imgWrap(m.url, m.title, m.tab);
+    }
+    if (html) { gal.insertAdjacentHTML('beforeend', html); observeTiles(gal); }
 
-    resView.innerHTML = `
-        <div class="sheet-hdr">
-            <div class="sheet-title" style="font-size: clamp(1.6rem, 4vw, 2.6rem);">"${esc(q)}"</div>
-            <div class="sheet-meta" style="margin-top:6px;">${statusLine}</div>
-        </div>
-        ${matches.length
-            ? `<div class="gallery" style="margin-top:1.5rem;">${cardsHtml}</div>`
-            : `<div class="empty-state">${isStreaming ? 'SEARCHING...' : 'NO_MATCHES_FOUND'}</div>`}
-    `;
+    document.getElementById('sr-status').textContent =
+        `${isStreaming ? 'SEARCHING... ' : ''}${scanned}/${SHEET_TABS.length} TABS SCANNED — ${matches.length} MATCHES, SHOWING ${RENDERED.keys.size}`;
+    const remaining = matches.length - RENDERED.keys.size;
+    document.getElementById('sr-more').textContent = remaining > 0 ? `SHOW MORE (${remaining} NOT SHOWN)`
+        : matches.length ? '' : (isStreaming ? 'SEARCHING...' : 'NO_MATCHES_FOUND');
 }
 
 function jumpToTabFromSearch(displayName) {
@@ -946,11 +1159,101 @@ function goHome() {
     window.scrollTo(0, 0);
 }
 
+// testing
+
+// ═══ DIAGNOSTICS (regional test harness — remove initDiag() call when done) ═══
+const DIAG = { issues: [], stats: {} };
+function diag(level, tab, msg) {
+    DIAG.issues.push({ level, tab, msg });
+    (level === 'error' ? console.error : level === 'warn' ? console.warn : console.info)(`[NM-DIAG][${tab}] ${msg}`);
+    renderDiag();
+}
+function renderDiag() {
+    const btn = document.getElementById('diag-btn');
+    if (!btn) return;
+    const err = DIAG.issues.filter(i => i.level === 'error').length;
+    const warn = DIAG.issues.filter(i => i.level === 'warn').length;
+    btn.textContent = `DIAG ${err}E ${warn}W`;
+    btn.style.color = err ? '#e85a5a' : warn ? '#e8b84a' : '#6ec46e';
+    let d = 0, r = 0, n = 0;
+    Object.values(DIAG.stats).forEach(s => { n++; d += s.defaultItems; r += s.regionalItems; });
+    document.getElementById('diag-sum').textContent = `${n} sheets · ${d} default · ${r} regional`;
+    const body = document.getElementById('diag-body');
+    body.innerHTML = DIAG.issues.map(i => `<div class="dg ${i.level}">[${esc(i.tab)}] ${esc(i.msg).replace(/\n/g, '<br>')}</div>`).join('') || '<div class="dg">no issues</div>';
+    body.scrollTop = body.scrollHeight;
+}
+async function loadAllTabs() {
+    const todo = SHEET_TABS.filter(d => !SHEET_CACHE[d.displayName] || SHEET_CACHE[d.displayName].status !== 'loaded');
+    let i = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+        while (i < todo.length) await loadSheet(todo[i++].displayName);
+    }));
+}
+function probeImage(url, ms = 20000) {
+    return new Promise(res => {
+        const im = new Image();
+        const to = setTimeout(() => res(false), ms);
+        im.onload = () => { clearTimeout(to); res(im.naturalWidth > 0); };
+        im.onerror = () => { clearTimeout(to); res(false); };
+        im.src = url;
+    });
+}
+async function testRegionalImages() {
+    await loadAllTabs();
+    const targets = [];
+    SHEET_TABS.forEach(def => {
+        const c = SHEET_CACHE[def.displayName];
+        if (c && c.status === 'loaded') c.parsedData.items.forEach(it => { if (it.region) targets.push({ tab: def.displayName, ...it }); });
+    });
+    diag('info', 'TEST', `testing ${targets.length} regional images (4 at a time, 1 retry)...`);
+    let idx = 0, flaky = 0, dead = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => {
+        while (idx < targets.length) {
+            const t = targets[idx++];
+            if (await probeImage(t.url)) continue;
+            await new Promise(r => setTimeout(r, 1500));
+            if (await probeImage(t.url)) { flaky++; diag('warn', t.tab, `failed once, OK on retry: "${t.title}"`); }
+            else { dead++; diag('error', t.tab, `failed twice: "${t.title}" ${t.url}`); }
+        }
+    }));
+    diag(dead ? 'warn' : 'info', 'TEST', `done: ${targets.length - dead - flaky} clean, ${flaky} flaky (passed on retry), ${dead} failed twice`);
+}
+function initDiag() {
+    const st = document.createElement('style');
+    st.textContent = `#diag-btn{position:fixed;bottom:14px;left:14px;z-index:2600;font:0.65rem var(--font-mono);background:#0c0c0c;border:1px solid #262626;padding:6px 10px;border-radius:4px;cursor:pointer}
+    #diag-panel{position:fixed;bottom:48px;left:14px;width:520px;max-width:calc(100vw - 28px);max-height:55vh;z-index:2600;background:#0c0c0c;border:1px solid #262626;border-radius:6px;font:0.62rem var(--font-mono);display:none;flex-direction:column}
+    #diag-panel.open{display:flex}
+    .dg-bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid #1e1e1e;align-items:center;color:#777}
+    .dg-bar button{background:#1a1a1a;color:#ccc;border:1px solid #333;border-radius:3px;padding:3px 7px;font:inherit;cursor:pointer}
+    #diag-body{overflow-y:auto;padding:4px 0}
+    .dg{padding:3px 10px;border-bottom:1px solid #161616;color:#777;word-break:break-word}
+    .dg.error{color:#e85a5a}.dg.warn{color:#e8b84a}.dg.info{color:#6ec46e}`;
+    document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend', `
+        <div id="diag-btn">DIAG</div>
+        <div id="diag-panel">
+            <div class="dg-bar"><span id="diag-sum"></span>
+                <button id="dg-test">LOAD ALL + TEST IMAGES</button>
+                <button id="dg-copy">COPY REPORT</button>
+                <button id="dg-clear">CLEAR</button></div>
+            <div id="diag-body"></div>
+        </div>`);
+    document.getElementById('diag-btn').onclick = () => document.getElementById('diag-panel').classList.toggle('open');
+    document.getElementById('dg-test').onclick = testRegionalImages;
+    document.getElementById('dg-clear').onclick = () => { DIAG.issues.length = 0; renderDiag(); };
+    document.getElementById('dg-copy').onclick = () => navigator.clipboard.writeText(
+        JSON.stringify({ issues: DIAG.issues, stats: DIAG.stats, variantsUsed: TAB_VARIANT_OK }, null, 2));
+    renderDiag();
+}
+
+
 // ═══════════════════════════════════════════════════════════════════
 // INIT  (instant — no network calls on page load)
 // ═══════════════════════════════════════════════════════════════════
 function init() {
     document.getElementById('nav-status').textContent = `${SHEET_TABS.length} TABS READY`;
+    initImageGate();
+    if (new URLSearchParams(location.search).has('debug')) initDiag();
     renderHome();
 }
 
